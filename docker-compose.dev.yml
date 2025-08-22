@@ -1,0 +1,61 @@
+services:
+  # Backend Development Service (with hot reload)
+  backend-dev:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: algomate-backend-dev
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+      - "9229:9229"  # Debug port
+    env_file:
+      - .env.docker
+    environment:
+      NODE_ENV: development
+    volumes:
+      - ./backend/src:/app/src:ro
+      - ./backend/package.json:/app/package.json:ro
+      - ./backend/package-lock.json:/app/package-lock.json:ro
+      - ./backend/tsconfig.json:/app/tsconfig.json:ro
+      - ./backend/logs:/app/logs
+      - /app/node_modules  # Anonymous volume for node_modules
+    networks:
+      - algomate-dev-network
+    command: npm run dev
+
+  # Frontend Development Service (with hot reload)
+  frontend-dev:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: algomate-frontend-dev
+    restart: unless-stopped
+    ports:
+      - "5173:5173"  # Vite default port
+    environment:
+      VITE_API_URL: http://localhost:3000
+      VITE_CLIENT_URL: http://localhost:5173
+      VITE_NODE_ENV: development
+      VITE_DEBUG: "true"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./frontend/src:/app/src:ro
+      - ./frontend/public:/app/public:ro
+      - ./frontend/package.json:/app/package.json:ro
+      - ./frontend/package-lock.json:/app/package-lock.json:ro
+      - ./frontend/vite.config.ts:/app/vite.config.ts:ro
+      - ./frontend/tsconfig.json:/app/tsconfig.json:ro
+      - ./frontend/index.html:/app/index.html:ro
+      - /app/node_modules  # Anonymous volume for node_modules
+    depends_on:
+      - backend-dev
+    networks:
+      - algomate-dev-network
+    command: npm run dev -- --host 0.0.0.0
+
+# Network for development service communication
+networks:
+  algomate-dev-network:
+    driver: bridge

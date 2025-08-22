@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+.env
+*.log
+.DS_Store
+.cache/
+.tmp/
+*~
+*.tmp
+test-*.ts
+*-test.ts
+*.test.ts
+coverage/
+.nyc_output/

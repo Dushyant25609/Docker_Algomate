@@ -1,0 +1,18 @@
+export declare type FacialHairType =
+  | 'None'
+  | 'Chin'
+  | 'Full'
+  | 'FullMajestic'
+  | 'FullMedium'
+  | 'Goatee'
+  | 'GoateeCircle'
+  | 'Dali'
+  | 'Handlebars'
+  | 'Imperial'
+  | 'Painters'
+  | 'PaintersFilled'
+  | 'Swashbuckler'
+  | 'MoustacheThin'
+  | 'Yosemite'
+  | 'GrayFull'
+  | 'MajesticHandlebars';

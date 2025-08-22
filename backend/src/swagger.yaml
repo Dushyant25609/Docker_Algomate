@@ -1,0 +1,370 @@
+openapi: 3.0.0
+info:
+  title: LBP API
+  version: 1.0.0
+  description: API documentation for the LBP (Learning By Practicing) platform
+
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Development server
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    GoogleOAuth:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://accounts.google.com/o/oauth2/v2/auth
+          tokenUrl: https://oauth2.googleapis.com/token
+          scopes:
+            https://www.googleapis.com/auth/userinfo.profile: View user's basic profile
+            https://www.googleapis.com/auth/userinfo.email: View user's email address
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          example: user_id
+        name:
+          type: string
+          example: User Name
+        username:
+          type: string
+          example: username
+        email:
+          type: string
+          format: email
+          example: user@example.com
+        platforms:
+          type: object
+          example: {}
+        social:
+          type: object
+          example: {}
+        friends:
+          type: array
+          items:
+            type: string
+          example: []
+    Avatar:
+      type: object
+      properties:
+        username:
+          type: string
+          example: username
+        avatarData:
+          type: object
+          example: {}
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Error message
+
+paths:
+  /leetcode/verify/generate:
+    post:
+      summary: Generate LeetCode verification code
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerificationRequest'
+      responses:
+        '200':
+          description: Verification code generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerificationResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /leetcode/verify/save:
+    post:
+      summary: Verify and save LeetCode profile
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerificationRequest'
+      responses:
+        '200':
+          description: LeetCode profile verified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeetCodeProfileResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /leetcode/update:
+    post:
+      summary: Update LeetCode profile
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Profile updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeetCodeProfileResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /leetcode/update/friends:
+    post:
+      summary: Update friends' LeetCode profiles
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Friends' profiles updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  updated:
+                    type: array
+                    items:
+                      type: string
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        username:
+                          type: string
+                        error:
+                          type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /:
+    get:
+      summary: Root endpoint
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Hello World!
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/google:
+    get:
+      summary: Google OAuth login
+      description: Initiates Google OAuth authentication flow
+      responses:
+        '302':
+          description: Redirects to Google authentication
+
+  /auth/google/callback:
+    get:
+      summary: Google OAuth callback
+      description: Handles the callback from Google OAuth
+      responses:
+        '302':
+          description: Redirects after successful authentication
+
+  /auth/github:
+    get:
+      summary: GitHub OAuth login
+      description: Initiates GitHub OAuth authentication flow
+      responses:
+        '302':
+          description: Redirects to GitHub authentication
+
+  /auth/github/callback:
+    get:
+      summary: GitHub OAuth callback
+      description: Handles the callback from GitHub OAuth
+      responses:
+        '302':
+          description: Redirects after successful authentication
+
+  /auth/logout:
+    get:
+      summary: Logout
+      description: Logs out the current user
+      responses:
+        '302':
+          description: Redirects after logout
+
+  /pvt/user:
+    get:
+      summary: Get user profile
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          description: Unauthorized
+        '404':
+          description: User not found
+        '500':
+          description: Error retrieving user
+
+  /pvt/user/update:
+    put:
+      summary: Update user profile
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: username
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+      responses:
+        '200':
+          description: User updated successfully
+        '401':
+          description: Unauthorized
+
+  /pvt/friend/add:
+    post:
+      summary: Add friend
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  required: true
+      responses:
+        '200':
+          description: Friend added successfully
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+        '404':
+          description: User not found
+
+  /pvt/friend/remove:
+    post:
+      summary: Remove friend
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  required: true
+      responses:
+        '200':
+          description: Friend removed successfully
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+        '404':
+          description: User not found
+
+  /pvt/avatar:
+    get:
+      summary: Get user avatar
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: username
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Avatar'
+        '401':
+          description: Unauthorized
+    post:
+      summary: Create user avatar
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: username
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Avatar'
+      responses:
+        '201':
+          description: Avatar created successfully
+        '401':
+          description: Unauthorized
+    put:
+      summary: Update user avatar
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: username
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Avatar'
+      responses:
+        '200':
+          description: Avatar updated successfully
+        '401':
+          description: Unauthorized

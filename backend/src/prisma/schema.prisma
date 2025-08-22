@@ -1,0 +1,71 @@
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  email         String    @unique
+  githubToken   String?
+  name          String
+  username      String    @unique @map("username")
+  country       String?
+  college       String?
+  city          String?
+  company       String?
+  bio           String?
+  platforms     Json
+  social        Json
+  friends       Json @default("{\"accepted\":[],\"pending\":[]}")
+}
+
+model Avatar {
+  id          String   @id @default(uuid()) @map("_id")
+  username    String   @unique
+  accessories String
+  bodies      String
+  faces       String
+  hair        String
+  facialHair  String
+  backgrounds Json
+}
+
+model Sheet {
+  id          String   @id @default(uuid()) @map("_id")
+  username    String   @unique
+  blind75     String[]
+  algoMaster  String[]
+  cses        String[]
+  cp31        String[]
+  dp          String[]
+  ladder      String[]
+  loveBabbar  String[]
+  neetcode    String[]
+  striverSde  String[]
+  top150      String[]
+}
+
+model Github {
+  id            String @id @default(cuid()) @map("_id")
+  username      String @unique
+  name          String?
+  profileUrl    String?
+  bio           String?
+  followers     Int?
+  following     Int?
+  avatar_url    String?
+  viewType      Boolean
+  repoUrl       String
+  repos         Json?
+}
+
+model CodeProfile {
+  id            String   @id @default(uuid()) @map("_id")
+  username      String   @unique
+  questions     Json?
+  leetcode      Json?
+}
